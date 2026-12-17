@@ -9,7 +9,7 @@ Goal: the same tests, unchanged in what they check, answered from recorded respo
 
 - First run records each test's HTTP traffic into a cassette (HAR file). Later runs replay it.
 - Works with Playwright, Lightpanda / Obscura / Moli, REST and GraphQL helpers. One cassette replays on all of them.
-- Reference: `node_modules/codeceptjs/docs/vcr.md`.
+- Reference: "Record and Replay Requests" in `node_modules/codeceptjs/docs/data.md`, options in `docs/plugins/vcr.md`.
 - One suite, 14 scenarios against a remote backend: 208s live → 64s replay on Playwright → 33s replay on Lightpanda. Report this suite's numbers, not these.
 
 ## When to recommend it
@@ -42,6 +42,7 @@ plugins: {
 
 - `enabled: false` + `-p vcr:mode=...` per run. Never turn it on for every run by default.
 - `match` decides what is recorded. Everything else stays live.
+  - Globs follow minimatch rules: `**` spans path segments, `*` stays within one.
   - Pin the app's host. `**/api/**` also catches third-party URLs.
   - Include API calls.
   - Include HTML pages whose content depends on backend state (`/projects/<id>`). Replayed API + live page for data that no longer exists = failure.
