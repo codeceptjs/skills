@@ -1,6 +1,6 @@
 {
   "name": "codeceptjs",
-  "description": "Skills for working with CodeceptJS 4 — orientation, authoring, debugging, refactoring, CI auto-repair, and migration (3.x→4.x upgrade and Cypress / Protractor / TestCafe / Selenium-Java ports).",
+  "description": "Skills for working with CodeceptJS 4 — orientation, authoring, debugging, refactoring, CI auto-repair, migration (3.x→4.x upgrade and Cypress / Protractor / TestCafe / Selenium-Java ports), and lightweight browsers (Lightpanda / Obscura / Moli).",
   "version": "0.1.0",
   "author": {
     "name": "CodeceptJS"
