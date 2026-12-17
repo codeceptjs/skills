@@ -73,6 +73,7 @@ Two jobs, in order: learn the rules below, then discover what *this* project has
 - `pause` — interactive pause
 - `heal` — AI-suggested fixes for broken steps (off in `--debug`)
 - `screencast` — video of the run
+- `vcr` — records HTTP responses per test and replays them; the first thing to try when runs are slow because of the backend (see `speed-up-tests-with-vcr` skill)
 - `customLocator` — maps `$name` prefix to team's test attribute (`data-testid`, `data-qa`)
 - `browser` — CLI-only override of browser helper config (see below)
 
@@ -85,6 +86,7 @@ Any plugin can be enabled/reconfigured per-run with `-p <plugin>`, args chained 
 ```sh
 npx codeceptjs run -p aiTrace                    # enable for this run
 npx codeceptjs run -p screenshot:on=step         # reconfigure inline
+npx codeceptjs run -p vcr:mode=replay            # answer HTTP from recorded cassettes
 npx codeceptjs run -p pause:on=file:path=tests/login_test.js;line=43
 ```
 
@@ -163,6 +165,7 @@ Soft assertions: `hopeThat(() => I.see(...))` from `codeceptjs/effects` — logs
 ## Parallel runs
 
 - `run-workers <N>` — splits Scenarios across worker threads
+- Slow because tests wait on the API → replay recorded responses with `-p vcr:mode=replay` before adding workers (`speed-up-tests-with-vcr` skill)
 - `run-multiple <profile>` — profiles via `multiple` block in config (browsers, viewports)
 
 ## Config organization (recommended)
