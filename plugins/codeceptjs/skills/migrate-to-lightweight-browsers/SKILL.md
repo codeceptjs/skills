@@ -94,7 +94,7 @@ node <skill-dir>/scripts/benchmark.mjs @light 3 codecept.conf.js codecept.light.
 - Linux and macOS. Prints green runs, median time, peak memory (summed RSS, approximate).
 - Same machine, headless, video and trace off.
 - Compare only if every run is green.
-- Report this suite's numbers, not published ones. API-heavy tests gain little.
+- Report this suite's numbers, not published ones. API-heavy tests gain little from the engine alone → replay their HTTP with the `vcr` plugin (`speed-up-tests-with-vcr` skill); cassettes recorded on Playwright replay on these engines.
 
 ## 7. CI
 
@@ -103,4 +103,5 @@ node <skill-dir>/scripts/benchmark.mjs @light 3 codecept.conf.js codecept.light.
 ## Related skills
 
 - `codeceptjs-auth` — sessions and roles
+- `speed-up-tests-with-vcr` — record HTTP once, replay it on any engine
 - `codeceptjs-run-analysis` — cluster candidate failures
