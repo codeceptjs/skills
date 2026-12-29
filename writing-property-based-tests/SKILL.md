@@ -93,7 +93,7 @@ Property('form labels are clearly visible')
 
 ## Requests — side-check them with BrowserRequest
 
-`step` is the plain CodeceptJS step — no requests, responses or console on it. Check the requests a step caused with the [BrowserRequest](https://codecept.io/helpers/browser-request) helper: it works with Playwright, Puppeteer, WebDriver and CDP browsers, and looks at requests sent **since the last action** — inside a property, that's the step that triggered it. Enable it next to the browser helper:
+`step` is the plain CodeceptJS step — no requests, responses or console on it. Check the requests a step caused with the [BrowserRequest](https://codecept.io/helpers/browser-request) helper (Playwright, Puppeteer, WebDriver, CDP browsers). It looks at requests sent **since the last action** — inside a property, that's the step that triggered it. Enable it next to the browser helper:
 
 ```js
 helpers: {
@@ -102,28 +102,29 @@ helpers: {
 }
 ```
 
-Use **`I.waitForResponse` / `I.waitForRequest`** in properties. They return a response already received, or wait for it, so the check sees the step's request without any `.before()` setup. Set `.timeout()` above the wait:
+**Prefer checking the request over the response.** The page sends a request milliseconds after the action, so the check finishes almost at once. A response depends on the server and may take seconds — longer than the 1000ms check window. And the request is what the front end controls: method, URL, query and body show whether the click did the right thing.
 
 ```js
-import assert from 'assert'
-
-Property('Save sends a successful request')
+Property('Save sends the form')
   .when(({ step }) => step.name === 'click' && step.element?.text?.includes('Save'))
-  .timeout(6000)
-  .check(async ({ I }) => {
-    const { status, data } = await I.waitForResponse('POST', '/api/**', null, 5)
-    assert.ok(status < 400, `Save returned ${status}`)
-    assert.ok(data, 'Save returned no data')
-  })
-
-Property('deleting sends DELETE')
-  .when(({ step }) => step.name === 'click' && /delete/i.test(step.element?.text || ''))
-  .timeout(6000)
-  .check(({ I }) => I.waitForRequest('DELETE', '/api/**', 5))
+  .check(({ I }) => I.seeRequest({ method: ['POST', 'PUT'], url: '/api/**' }))
 ```
 
-- **Never `I.seeRequest`, `I.seeResponse` or `I.dontSee*` of BrowserRequest in a property.** They check in the background and fail the whole test, not the property — like they escape `tryTo`.
-- `I.grabRequests(...)` returns all requests of the test so far — for rules over the whole history, filter by `status` and `assert`.
+The options, and how each behaves inside a property:
+
+| Command | Waits? | When it fails |
+|---|---|---|
+| `I.seeRequest`, `I.seeResponse` | until the request / response arrives, at most the check window (`checkTimeout` or `.timeout()`) | a violation when the window ends. The check keeps running in BrowserRequest, and when its own time (`timeout` of the helper, default 5s, or the seconds passed) runs out, **it fails the test** too |
+| `I.dontSeeRequest`, `I.dontSeeResponse` | up to 1s after the step for a matching request | a violation at once if the request is already there; a request sent later **fails the test** |
+| `I.waitForRequest`, `I.waitForResponse` | until it arrives or its seconds run out; the next step of the test waits too | a violation only; returns the request / response for `assert` |
+| `I.grabRequests` | never | only what you `assert`; sees only requests already sent, with `status` of those already answered |
+
+What that means in practice:
+
+- `seeRequest` fits requests the step sends right away: it passes within milliseconds. Pass a time shorter than the check window (`I.seeRequest('POST', '/api/**', 1)`) so a missing request is a violation and not a test failure.
+- `seeResponse` and `waitForResponse` wait for the server. Every millisecond the server takes is a millisecond the test is held, and a slow or failing response can fail the test (`seeResponse`). Use them only for rules about the server's answer, with a short time.
+- `waitFor*` returns data to assert on (`body` of the request, `status` and `data` of the response) and fails only the property. It blocks the test for as long as it waits — keep the seconds small.
+- `grabRequests` never waits. Use it for rules over what already happened (`no request in this test returned 500`), filtering by `status` and asserting.
 - `mockRequest`, `blockRequest` and `sendRequest` change the app — not available in properties.
 - Console: `I.grabBrowserLogs()` returns messages since its previous call; see the `no console errors` default.
 
