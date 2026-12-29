@@ -27,7 +27,9 @@ Never replay a potentially committed write or heal behavior under test.
 
 ## 3. Write the recipe
 
-Extend the existing recipes or add `import './heal.js'` to the config and merge `heal: { enabled: true, healLimit: 1 }` into `plugins`. Here `catalog` is a project support object whose probe rejects on timeout.
+Extend the existing recipes or add `import './heal.js'` to the config and merge `heal: { enabled: true, healLimit: 1 }` into `plugins`.
+
+This example uses a browser helper and the REST helper pointed at the same app. Adapt the routes and selector. The readiness endpoint must return 200 only when ready.
 
 ```js
 import { Heal } from 'codeceptjs'
@@ -36,8 +38,9 @@ Heal('reopen catalog after connection reset')
   .steps('amOnPage')
   .when(step => step.args[0] === '/catalog')
   .error(/ERR_CONNECTION_RESET|ECONNRESET/)
-  .fix(async ({ catalog, retryStep, I }) => {
-    await catalog.waitUntilReady(3000)
+  .fix(async ({ I, error, retryStep }) => {
+    const response = await I.sendGetRequest('/readyz')
+    if (response.status !== 200) throw error
     retryStep()
     I.seeElement('[data-testid="catalog-ready"]')
   })
