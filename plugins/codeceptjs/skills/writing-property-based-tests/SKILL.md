@@ -12,7 +12,7 @@ description: >
 
 # Writing Property-Based Tests in CodeceptJS
 
-A test checks what its author thought of. A **property** is a rule about the whole application, written once in `./properties/*.js` and checked by the `properties` plugin after the steps of every test that change the page. Existing tests become the input; properties are extra assertions running beside them. Violations are reported, never fail a test unless `failOn` says so.
+A **property** is a rule about the whole application in `./properties/*.js`. The `properties` plugin checks it after the steps of every test that change the page. Violations are reported; they fail a test only with `failOn`.
 
 Full reference: `node_modules/codeceptjs/docs/property-based-testing.md`. Element functions: `docs/element-based-testing.md`.
 
@@ -23,11 +23,10 @@ Full reference: `node_modules/codeceptjs/docs/property-based-testing.md`. Elemen
    ```
    npx codeceptjs generate:properties
    ```
-   Creates `./properties/` with one file per default property and prints the config to add (`plugins.properties: { enabled: true, specs: './properties/*.js' }`). Read them — they are the best examples. Delete what doesn't apply to the app.
-3. **Find rules worth checking** — look at the app with `codeceptjs-exploration`: which widgets repeat (dialogs, tabs, forms, tables, toasts)? What must always hold for them? Ask the user which rules matter; don't invent business rules.
-4. **Write each property** — one file per rule, shape below.
+   Creates `./properties/` with the default properties and prints the config to add (`plugins.properties: { enabled: true, specs: './properties/*.js' }`). Delete what doesn't apply to the app.
+3. **Find rules** — look at the app with `codeceptjs-exploration` (dialogs, tabs, forms, tables, toasts) and ask the user which rules matter.
+4. **Write properties** — shape below.
 5. **Run the existing suite with the plugin** and read the report (see *Verify*).
-6. **Fix false positives in the property, not in the tests.** A property that fires on a correct page is a wrong property.
 
 ## Shape
 
@@ -125,19 +124,18 @@ Property('Save sends the form')
 ## Timing and severity
 
 - All checks of a step share a 1000ms window (`checkTimeout`). Slow checks: `.timeout(ms)`. Background checks: `.async()` (no `I` inside).
-- Uncertain rules start as `.warning()` — reported, never fail anything.
-- No auto-retries inside properties; `.retry(n)` only for checks that are legitimately racy.
+- `.warning()` — reported as a warning, never fails a test or run.
+- No auto-retries inside properties; `.retry(n)` re-runs a failing check.
 
 ## Verify
 
 ```
 npx codeceptjs run -p properties --debug          # passing checks are printed only with --debug
-npx codeceptjs run -p properties:only="a rule, as a sentence"
 ```
 
-- Each property must show as **exercised** in the summary. *Never exercised* → `.when()` never matched: wrong locator, wrong `step.name`, or the step isn't in `steps`.
+- *Never exercised* in the summary → `.when()` never matched: wrong locator, wrong `step.name`, or the step isn't in `steps`.
 - Read `output/properties.json` for violations (step, URL, test) and per-property coverage.
-- A violation on a correct page → fix `.when()` or the check. A violation on a broken page → report it to the user as a bug found; don't weaken the property.
+- A violation on a correct page → fix `.when()` or the check. A violation on a broken page → report it to the user as a bug.
 - In CI: `-p properties:failOn=run` fails the run on any violation; `failOn=test` fails the violating test.
 
 ## Don't
