@@ -81,9 +81,23 @@ Property('at most one modal dialog is open').check(async ({ I }) => {
 
 ## Judgement calls — Decision helper
 
-When a rule needs judgement (labels readable, error message explains the problem), find the place with `.when()` and let a decision model judge it. Needs the `Decision` helper and `ai.decisionModel` (`visualModel` for `decideVisually`). Model calls are slow: always set `.timeout()`, and narrow `.when()`.
+Options:
+
+- `I.decide(statement)` — the page's ARIA snapshot.
+- `I.decideVisually(statement)` — ARIA snapshot and a screenshot.
+
+Suggestions:
+
+- `I.decide` for text and structure: messages, labels, headings, what a dialog is for.
+- `I.decideVisually` for how it looks: readability, overlap, layout.
+- Set `.timeout()` and narrow `.when()`.
 
 ```js
+Property('an error message explains what went wrong')
+  .when(({ I }) => I.grabNumberOfVisibleElements({ role: 'alert' }))
+  .timeout(15000)
+  .check(({ I }) => I.decide('the alert tells the user what went wrong and what to do next'))
+
 Property('form labels are clearly visible')
   .when(({ I }) => I.grabNumberOfVisibleElements('form'))
   .timeout(20000)
