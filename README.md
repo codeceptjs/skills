@@ -1,6 +1,6 @@
 # CodeceptJS Skills
 
-AI agent skills for working with [CodeceptJS 4](https://codecept.io). Fifteen skills covering project orientation, authoring, debugging, refactoring, migration, lightweight browsers, CI auto-repair, and linting — all written against the [Agent Skills](https://agentskills.io) open standard.
+AI agent skills for working with [CodeceptJS 4](https://codecept.io). Sixteen skills covering project orientation, authoring, debugging, healing, refactoring, migration, lightweight browsers, CI auto-repair, and linting — all written against the [Agent Skills](https://agentskills.io) open standard.
 
 ## Install
 
@@ -13,7 +13,7 @@ From inside Claude Code:
 /plugin install codeceptjs@codeceptjs-skills
 ```
 
-That registers this repo as a marketplace and installs the `codeceptjs` plugin — all 15 skills, ready to invoke as `/codeceptjs-fundamentals`, `/writing-codeceptjs-tests`, etc.
+That registers this repo as a marketplace and installs the `codeceptjs` plugin — all 16 skills, ready to invoke as `/codeceptjs-fundamentals`, `/writing-codeceptjs-tests`, etc.
 
 ### Any other supported agent (`npx skills`)
 
@@ -48,14 +48,15 @@ If you can't run the CLI (locked-down environment, custom layout, etc.), each `<
 | [`migrate-to-lightweight-browsers`](./migrate-to-lightweight-browsers/SKILL.md) | Run part of a suite on Lightpanda, Obscura or Moli. Separate config, `dry-run` to find compatible tests, real runs to prove them, benchmark against the full browser. |
 | [`codeceptjs-auth`](./codeceptjs-auth/SKILL.md) | A test needs login or different user roles. Configures the `auth` plugin from the real login page HTML, with env-var credentials and `secret()`-wrapped passwords. |
 | [`codeceptjs-exploration`](./codeceptjs-exploration/SKILL.md) | Need to look at a page — read ARIA, inspect candidate elements, pick a stable locator. Covers the WebElement API and the broad-XPath candidate-discovery technique. Invoked by writing, debugging, and refactoring. |
-| [`codeceptjs-run-analysis`](./codeceptjs-run-analysis/SKILL.md) | After `codeceptjs run` — read `output/trace_*/` artifacts via bash tools to verify a fix, cluster errors across many failures, or diagnose flakiness across reruns. Invoked by writing, debugging, refactoring, and ci-fix. |
+| [`codeceptjs-run-analysis`](./codeceptjs-run-analysis/SKILL.md) | After `codeceptjs run` — read `output/trace_*/` artifacts via bash tools to verify a fix, cluster errors across many failures, or diagnose flakiness across reruns. Invoked by writing, debugging, healing, refactoring, and ci-fix. |
 | [`writing-codeceptjs-tests`](./writing-codeceptjs-tests/SKILL.md) | Authoring or extending tests. Two modes — incremental `run_code` for known flows, scaffold-and-pause (`I.amOnPage(...); pause();`, drive the live page from MCP, replace `pause()` with the verified sequence) for greenfield ones. Learns locators from ARIA, commits the verified sequence. |
 | [`debugging-codeceptjs-tests`](./debugging-codeceptjs-tests/SKILL.md) | A test is failing or flaky. Primary path: drop `pause()` in the test (or pass `pauseAt: N` to MCP `run_test`, with N from `dry-run --numbers`), inspect via `run_code` / `snapshot`, release with `continue`. CLI fallback (`--debug`, `DEBUG="codeceptjs:*"`) for humans, CI repros, and framework-internal issues. |
+| [`healing-codeceptjs-tests`](./healing-codeceptjs-tests/SKILL.md) | Write and verify `Heal` recipes for recurring flaky steps after debugging. |
 | [`refactoring-codeceptjs-tests`](./refactoring-codeceptjs-tests/SKILL.md) | Cleaning up an existing suite — extracting page objects, taming long locators, moving raw JS into custom helpers. Targeted (one file) or global. Proposes before applying. |
 | [`ci-fix-tests`](./ci-fix-tests/SKILL.md) | Non-interactive CI mode: a run failed; auto-attempt safe fixes (locator drift, missing waits), rerun only the failing scenarios, roll back if no improvement, always write `output/ci-fix.md`. |
 | [`lint-codeceptjs-tests`](./lint-codeceptjs-tests/SKILL.md) | The suite needs a static quality gate — before commit, in PR review, or in CI. Runs `@codeceptjs/lint` (AST-based, no browser) to catch fixed sleeps (`I.wait`, `setTimeout`), `if` in tests, raw `fetch()`, missing `await` on grabbers, plain-text credentials, and leftover `.only`/`pause()`; maps each finding to its fix and wires the CI step / Claude Code hook. |
 
-`codeceptjs-fundamentals`, `codeceptjs-exploration`, `codeceptjs-run-analysis`, and `codeceptjs-auth` are utility skills that the four action skills (writing, debugging, refactoring, ci-fix) invoke as needed. Users typically trigger an action skill; the utility skills get pulled in automatically.
+`codeceptjs-fundamentals`, `codeceptjs-exploration`, `codeceptjs-run-analysis`, and `codeceptjs-auth` are utility skills that the five action skills (writing, debugging, healing, refactoring, ci-fix) invoke as needed. Users typically trigger an action skill; the utility skills get pulled in automatically.
 
 ## How Agent Skills work
 

@@ -71,7 +71,7 @@ Two jobs, in order: learn the rules below, then discover what *this* project has
 - `auth` — session reuse for login (see `codeceptjs-auth` skill)
 - `aiTrace` — per-step screenshots/HTML/ARIA/console for AI debugging
 - `pause` — interactive pause
-- `heal` — AI-suggested fixes for broken steps (off in `--debug`)
+- `heal` — recovery recipes for failed steps (see `healing-codeceptjs-tests`). In debug mode set `DEBUG=codeceptjs:heal` to allow healing
 - `screencast` — video of the run
 - `customLocator` — maps `$name` prefix to team's test attribute (`data-testid`, `data-qa`)
 - `browser` — CLI-only override of browser helper config (see below)
@@ -88,7 +88,8 @@ npx codeceptjs run -p screenshot:on=step         # reconfigure inline
 npx codeceptjs run -p pause:on=file:path=tests/login_test.js;line=43
 ```
 
-- `screenshot`, `pause`, `aiTrace`, `heal` share an `on=` trigger: `fail` (default except aiTrace) | `step` | `test` | `file:path=...;line=N` | `url:pattern=<glob>`
+- `screenshot`, `pause`, `aiTrace` share an `on=` trigger: `fail` (default except aiTrace) | `step` | `test` | `file:path=...;line=N` | `url:pattern=<glob>`
+- `heal` supports only `on=fail` (default), `on=file` and `on=url`.
 - `browser` plugin overrides without touching config — CI matrix legs, one-off env variants:
   - `-p browser:hide` / `-p browser:show` / `-p browser:browser=firefox` / `-p browser:windowSize=1280x800`
   - Requires `@codeceptjs/configure`
