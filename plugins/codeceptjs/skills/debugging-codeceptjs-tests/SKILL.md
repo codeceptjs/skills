@@ -107,6 +107,8 @@ Redirect to `/login` mid-test or 401/403 in console → fix **auth**, not the fa
 
 Most "intermittent" failures are missed waits. Use trace HTML/ARIA to find the actual gating element instead of adding generic delay (fundamentals § Waiting has the mapping). `I.wait(N)` confirms a timing hypothesis while debugging — replace with the specific `waitFor*` before committing.
 
+For recurring transient failures with a verified recovery, use `healing-codeceptjs-tests`. Pass along the failed step, error, URL and evidence of the cause.
+
 ## Things to avoid
 
 - Fixing from the error message without reading the trace.
