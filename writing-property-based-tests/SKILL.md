@@ -114,14 +114,14 @@ The options, and how each behaves inside a property:
 
 | Command | Waits? | When it fails |
 |---|---|---|
-| `I.seeRequest`, `I.seeResponse` | until the request / response arrives, at most the check window (`checkTimeout` or `.timeout()`) | a violation when the window ends. The check keeps running in BrowserRequest, and when its own time (`timeout` of the helper, default 5s, or the seconds passed) runs out, **it fails the test** too |
-| `I.dontSeeRequest`, `I.dontSeeResponse` | up to 1s after the step for a matching request | a violation at once if the request is already there; a request sent later **fails the test** |
+| `I.seeRequest`, `I.seeResponse` | until the request / response arrives, at most the check window (`checkTimeout` or `.timeout()`) | a violation, and **the test fails too** (at a later step), whatever seconds you pass — BrowserRequest keeps the failed check and throws it into the test |
+| `I.dontSeeRequest`, `I.dontSeeResponse` | up to 1s after the step for a matching request | a violation only, when the request comes within the check window; one that comes after the window **fails the test** |
 | `I.waitForRequest`, `I.waitForResponse` | until it arrives or its seconds run out; the next step of the test waits too | a violation only; returns the request / response for `assert` |
 | `I.grabRequests` | never | only what you `assert`; sees only requests already sent, with `status` of those already answered |
 
 What that means in practice:
 
-- `seeRequest` fits requests the step sends right away: it passes within milliseconds. Pass a time shorter than the check window (`I.seeRequest('POST', '/api/**', 1)`) so a missing request is a violation and not a test failure.
+- `seeRequest` fits requests the step must send: when the request is there it passes within milliseconds. A missing request is a violation **and** a failed test — so use it only where a missing request is a real bug.
 - `seeResponse` and `waitForResponse` wait for the server. Every millisecond the server takes is a millisecond the test is held, and a slow or failing response can fail the test (`seeResponse`). Use them only for rules about the server's answer, with a short time.
 - `waitFor*` returns data to assert on (`body` of the request, `status` and `data` of the response) and fails only the property. It blocks the test for as long as it waits — keep the seconds small.
 - `grabRequests` never waits. Use it for rules over what already happened (`no request in this test returned 500`), filtering by `status` and asserting.
