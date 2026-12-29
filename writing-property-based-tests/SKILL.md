@@ -5,8 +5,8 @@ description: >
   property — a rule about the whole app (dialogs can be closed, tabs select,
   forms explain errors, no console errors) checked in the background after the
   steps of every existing test. Covers the `properties` plugin, `Property()`
-  with `.when()` / `.check()`, element functions, Decision checks, network
-  checks and reading the report. Trigger on property, invariant, "check on
+  with `.when()` / `.check()`, element functions, Decision checks, request
+  side-checks with BrowserRequest and reading the report. Trigger on property, invariant, "check on
   every page", "always true", "never happens", accessibility rules, Bombadil.
 ---
 
@@ -18,7 +18,7 @@ Full reference: `node_modules/codeceptjs/docs/property-based-testing.md`. Elemen
 
 ## Workflow
 
-1. **Fundamentals first** — run `codeceptjs-fundamentals`: web helper (network and logs need Playwright), base URL, existing plugins.
+1. **Fundamentals first** — run `codeceptjs-fundamentals`: web helper, base URL, existing plugins, whether `BrowserRequest` is enabled.
 2. **Enable the plugin and get the defaults:**
    ```
    npx codeceptjs generate:properties
@@ -91,23 +91,41 @@ Property('form labels are clearly visible')
   .check(({ I }) => I.decideVisually('every field of the form has a clearly visible, readable label'))
 ```
 
-## Network and logs — through `I`, never `step`
+## Requests — side-check them with BrowserRequest
 
-`step` is the plain CodeceptJS step — no requests, responses or console on it. Read them with `I.grabBrowserLogs`, `I.waitForResponse`, `I.seeTraffic`, or `helper.page` (Playwright). To catch the response of a step, start waiting in `.before()` (it runs right before the step) and await it in an `.async()` check so the test doesn't wait:
+`step` is the plain CodeceptJS step — no requests, responses or console on it. Check the requests a step caused with the [BrowserRequest](https://codecept.io/helpers/browser-request) helper: it works with Playwright, Puppeteer, WebDriver and CDP browsers, and looks at requests sent **since the last action** — inside a property, that's the step that triggered it. Enable it next to the browser helper:
 
 ```js
-const isSave = ({ step }) => step.name === 'click' && String(step.args[0]).includes('Save')
+helpers: {
+  Playwright: { url: 'http://localhost' },
+  BrowserRequest: {},
+}
+```
+
+Use **`I.waitForResponse` / `I.waitForRequest`** in properties. They return a response already received, or wait for it, so the check sees the step's request without any `.before()` setup. Set `.timeout()` above the wait:
+
+```js
+import assert from 'assert'
 
 Property('Save sends a successful request')
-  .when(isSave)
-  .before(context => isSave(context) && { response: context.helper.page.waitForResponse(r => r.request().method() !== 'GET', { timeout: 5000 }).catch(err => err) })
-  .async()
-  .check(async ({ before }) => {
-    const res = await before.response
-    assert.ok(!(res instanceof Error), 'Save sent no request')
-    assert.ok(res.ok(), `${res.url()} returned ${res.status()}`)
+  .when(({ step }) => step.name === 'click' && step.element?.text?.includes('Save'))
+  .timeout(6000)
+  .check(async ({ I }) => {
+    const { status, data } = await I.waitForResponse('POST', '/api/**', null, 5)
+    assert.ok(status < 400, `Save returned ${status}`)
+    assert.ok(data, 'Save returned no data')
   })
+
+Property('deleting sends DELETE')
+  .when(({ step }) => step.name === 'click' && /delete/i.test(step.element?.text || ''))
+  .timeout(6000)
+  .check(({ I }) => I.waitForRequest('DELETE', '/api/**', 5))
 ```
+
+- **Never `I.seeRequest`, `I.seeResponse` or `I.dontSee*` of BrowserRequest in a property.** They check in the background and fail the whole test, not the property — like they escape `tryTo`.
+- `I.grabRequests(...)` returns all requests of the test so far — for rules over the whole history, filter by `status` and `assert`.
+- `mockRequest`, `blockRequest` and `sendRequest` change the app — not available in properties.
+- Console: `I.grabBrowserLogs()` returns messages since its previous call; see the `no console errors` default.
 
 ## Timing and severity
 
