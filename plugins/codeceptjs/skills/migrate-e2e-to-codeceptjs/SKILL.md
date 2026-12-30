@@ -9,7 +9,7 @@ Goal: every action is a scripted `I.*` step. AI only in assertions, via `I.decid
 
 - Never replace `agent.act` with another AI action.
 - Never guess clicks from the instruction. Read them from the trace and the cache.
-- E2E docs: https://e2e.com/docs, or `node_modules/e2e/docs/`.
+- E2E docs: `node_modules/e2e/docs/`, or `npx e2e guide`.
 
 ## 1. Inventory
 
